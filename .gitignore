@@ -1,7 +1,7 @@
 # Ignore the private/local git config file
 .gitconfig.local
 .gitconfig.secret
-.gitconfig.identity
+.gitconfig.personal
 
 # Ignore any global credential files if you move them here
 .git-credentials
