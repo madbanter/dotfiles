@@ -1,0 +1,12 @@
+[include]
+	path = ~/.config/git/.gitconfig.personal
+[core]
+	autocrlf = false
+	safecrlf = true
+	excludesfile = ~/.config/git/ignore
+[gpg]
+	format = ssh
+[push]
+	autoSetupRemote = true
+[submodule]
+	recurse = true

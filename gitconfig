@@ -1,6 +1,0 @@
-[user]
-	name = Adam Brent
-	email = adam.brent@gmail.com
-[core]
-	autocrlf = false
-	safecrlf = true
