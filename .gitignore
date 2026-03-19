@@ -1,0 +1,18 @@
+# Ignore the private/local git config file
+.gitconfig.local
+.gitconfig.secret
+.gitconfig.identity
+
+# Ignore any global credential files if you move them here
+.git-credentials
+
+# Common sensitive files in dotfiles repos
+.netrc
+*.key
+*.pem
+.env
+.env.local
+
+# MacOS system files
+.DS_Store
+
