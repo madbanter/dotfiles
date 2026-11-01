@@ -100,6 +100,8 @@ set noshowmode
 set history=999             " Increase history (default = 20)
 set undolevels=999          " Moar undo (default=100)
 set autoread                " reload files if changed externally
+set undofile
+set undodir=~/.vim/undo-dir/
 
 " -----Plugin section-----
 
@@ -119,7 +121,7 @@ Plug 'junegunn/fzf.vim'
 Plug 'tmhedberg/SimpylFold'
 Plug 'vim-scripts/indentpython.vim'
 Plug 'Valloric/YouCompleteMe'
-Plug 'vim-syntastic/syntastic'
+Plug 'dense-analysis/ale'
 Plug 'nvie/vim-flake8'
 Plug 'jnurmine/Zenburn'
 Plug 'altercation/vim-colors-solarized'
@@ -127,22 +129,20 @@ Plug 'rdnetto/YCM-Generator', { 'branch': 'stable'}
 Plug 'tpope/vim-surround'
 Plug 'tpope/vim-sensible'
 Plug 'tpope/vim-fugitive'
+Plug 'itchyny/lightline.vim'
 
 " List ends here. Plugins become visible to Vim after this call.
 call plug#end()
 
-" -----Syntastic config-----
-set statusline+=%#warningmsg#
-set statusline+=%{SyntasticStatuslineFlag()}
-set statusline+=%*
-
-let g:syntastic_always_populate_loc_list = 1
-let g:syntastic_auto_loc_list = 1
-let g:syntastic_check_on_open = 1
-let g:syntastic_check_on_wq = 0
-
-" -----Fzf config-----
-set rtp+=/usr/local/opt/fzf
+" -----ALE (Asynchronous Lint Engine) config-----
+let g:ale_linters = {
+\   'python': ['flake8'],
+\ }
+let g:ale_sign_error = '✖'
+let g:ale_sign_warning = '⚠'
+let g:ale_set_loclist = 1
+let g:ale_set_quickfix = 0
+let g:ale_open_list = 0
 
 " -----Python section-----
 
@@ -197,8 +197,18 @@ let python_highlight_all=1
 " Toggle dark/light theme with F5 key
 call togglebg#map("<F5>")
 
-" Use powerline (powerline-status)
-py3 from powerline.vim import setup as powerline_setup
-py3 powerline_setup()
-py3 del powerline_setup
+" Lightline config
+let g:lightline = {
+      "\ 'colorscheme': 'wombat',
+      \ 'active': {
+      \   'left': [ [ 'mode', 'paste' ],
+      \             [ 'gitbranch', 'readonly', 'filename', 'modified', 'ale' ] ]
+      \ },
+      \ 'component_function': {
+      \   'gitbranch': 'fugitive#head',
+      \   'ale': 'ALEGetStatusLine'
+      \ },
+      \ 'separator': { 'left': '', 'right': '' },
+      \ 'subseparator': { 'left': '', 'right': '' }
+      \ }
 
