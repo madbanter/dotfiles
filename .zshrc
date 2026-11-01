@@ -5,7 +5,11 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-# If you come from bash you might have to change your $PATH.
+# Performance optimizations
+DISABLE_AUTO_UPDATE="true"
+DISABLE_MAGIC_FUNCTIONS="true"
+DISABLE_COMPFIX="true"
+
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
@@ -16,6 +20,12 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 [ -x "$(command -v npm)" ] && export NODE_PATH=`npm root -g`
+
+# Gemini config
+export GEMINI_SANDBOX=true
+
+# Aider config
+export OLLAMA_API_BASE="http://127.0.0.1:11434"
 
 # Enable fzf integration:
 source <(fzf --zsh)
@@ -78,6 +88,20 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # see 'man strftime' for details.
 # HIST_STAMPS="mm/dd/yyyy"
 
+# History configurations
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+
+setopt EXTENDED_HISTORY          # Write the timestamp and duration of each command
+setopt INC_APPEND_HISTORY        # Write to history file immediately, not just on exit
+setopt SHARE_HISTORY             # Share history across all active terminal sessions
+setopt HIST_EXPIRE_DUPS_FIRST    # Expire duplicate entries first when trimming history
+setopt HIST_IGNORE_DUPS          # Don't record an entry that was just recorded again
+setopt HIST_IGNORE_ALL_DUPS      # Delete old recorded entry if new entry is a duplicate
+setopt HIST_FIND_NO_DUPS         # Do not display a line previously found
+setopt HIST_SAVE_NO_DUPS         # Don't write duplicate entries in the history file
+
 # Would you like to use another custom folder than $ZSH/custom?
 # ZSH_CUSTOM=/path/to/new-custom-folder
 
@@ -86,9 +110,18 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git z zsh-syntax-highlighting python virtualenv virtualenvwrapper pip macos)
+plugins=(git python virtualenv virtualenvwrapper pip macos zsh-syntax-highlighting)
+
+fpath=(/Users/adambrent/.docker/completions ~/.zfunc $fpath)
 
 source $ZSH/oh-my-zsh.sh
+
+autoload -Uz compinit
+if [ "$(date +'%j')" != "$(stat -f '%Sm' -t '%j' ~/.zcompdump 2>/dev/null)" ]; then
+    compinit
+else
+    compinit -C
+fi
 
 # User configuration
 
@@ -135,27 +168,25 @@ cd() { builtin cd "$@"; ls; }
 
 #   cdf:  'Cd's to frontmost window of MacOS Finder
 #   ------------------------------------------------------
-    cdf () {
-        currFolderPath=$( /usr/bin/osascript <<EOT
-            tell application "Finder"
-                try
-            set currFolder to (folder of the front window as alias)
-                on error
-            set currFolder to (path to desktop folder as alias)
-                end try
-                POSIX path of currFolder
-            end tell
+cdf() {
+    currFolderPath=$(/usr/bin/osascript <<EOT
+        tell application "Finder"
+            try
+                set currFolder to (folder of the front window as alias)
+            on error
+                set currFolder to (path to desktop folder as alias)
+            end try
+            POSIX path of currFolder
+        end tell
 EOT
-        )
-        echo "cd $currFolderPath"
-        cd "$currFolderPath"
-    }
+    )
+    echo "cd $currFolderPath"
+    cd "$currFolderPath"
+}
 
 #   jt: 'Cd's to item's parent directory
 #   ------------------------------------------------------
 jt() { cd "$(dirname "$@")" ; }
 
-#   jtt: jt's to last argument from previous command
-#   ------------------------------------------------------
-jtt() { jt "$_" ; }
+eval "$(zoxide init zsh)"
 
