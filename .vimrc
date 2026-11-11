@@ -164,7 +164,7 @@ au BufNewFile,BufRead *.py
     \ fileformat=unix
 
 " Indentation for other formats
-au BufNewFile,BufRead *.js,*.html,*.css
+au BufNewFile,BufRead *.js,*.jsx,*.ts,*.tsx,*.html,*.css
     \ set tabstop=2
     \ softtabstop=2
     \ shiftwidth=2
